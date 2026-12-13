@@ -1,30 +1,111 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบประเมินบริษัทจัดการเรียนรู้</title>
-    <style>
-        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-        iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ระบบประเมินบริษัทจัดการเรียนรู้</title>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <style>
+    :root {
+      --app-height: 100vh;
+    }
+    @supports (height: 100dvh) {
+      :root {
+        --app-height: 100dvh;
+      }
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: var(--app-height);
+      overflow: hidden;
+      background-color: #f4f7f5;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    .frame-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: var(--app-height);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      overflow: hidden;
+    }
+    #gasFrame {
+      display: block;
+      border: 0;
+      /* แก้บั๊ก iOS / LINE WKWebView ที่ชอบขยายความกว้าง iframe ตามเนื้อหาด้านในจนล้นจอ */
+      width: 1px;
+      min-width: 100%;
+      max-width: 100%;
+      height: 100%;
+      background-color: #f4f7f5;
+    }
+  </style>
 </head>
 <body>
-    <iframe id="gasFrame" allow="clipboard-write; camera; microphone; forms;"></iframe>
+  <div class="frame-shell">
+    <iframe
+      id="gasFrame"
+      title="ระบบประเมินบริษัทจัดการเรียนรู้"
+      allow="clipboard-write; clipboard-read"
+      allowfullscreen>
+    </iframe>
+  </div>
 
-    <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbxdw3QQzyzE2dqT0jHudVRDXk4H9-MJhHwOBCRPG4o0gzzeL9xK-kJlJHRDM8gAGscwCQ/exec";
-        
-        // 1. ดึง Query Parameters ทั้งหมดจาก URL ด้านนอกของ GitHub
-        const urlParams = new URLSearchParams(window.location.search);
-        
-        // 2. ถ้าผู้ใช้ไม่ได้พิมพ์ ?page=... ต่อท้าย ให้ตั้งค่าเริ่มต้นเป็นหน้าแบบประเมิน (eval)
-        if (!urlParams.has("page")) {
-            urlParams.set("page", "eval");
-        }
-        
-        // 3. นำ parameters ทั้งหมดส่งต่อเข้าไปใน iframe
-        document.getElementById("gasFrame").src = GAS_URL + "?" + urlParams.toString();
-    </script>
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxdw3QQzyzE2dqT0jHudVRDXk4H9-MJhHwOBCRPG4o0gzzeL9xK-kJlJHRDM8gAGscwCQ/exec";
+
+    // อัปเดตความสูงจริงของพื้นที่แสดงผล (แก้ปัญหาแถบบน-ล่างของ LINE In-App Browser, หมุนจอ, คีย์บอร์ดเด้ง และปรับขนาดหน้าต่างบนคอม)
+    function syncViewportHeight() {
+      const vv = window.visualViewport;
+      const height = (vv && vv.scale <= 1.01) ? Math.round(vv.height) : window.innerHeight;
+      if (height > 0) {
+        document.documentElement.style.setProperty("--app-height", height + "px");
+      }
+    }
+
+    syncViewportHeight();
+    window.addEventListener("resize", syncViewportHeight, { passive: true });
+    window.addEventListener("orientationchange", function() {
+      syncViewportHeight();
+      setTimeout(syncViewportHeight, 150);
+      setTimeout(syncViewportHeight, 350);
+    }, { passive: true });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight, { passive: true });
+    }
+
+    // ส่งต่อ Query Parameters จาก GitHub ไปยัง GAS
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.delete("openExternalBrowser");
+
+    if (!urlParams.has("page") && !urlParams.has("reportId") && !urlParams.has("report")) {
+      urlParams.set("page", "eval");
+    }
+
+    const page = (urlParams.get("page") || "").toLowerCase();
+    const titles = {
+      dashboard: "Dashboard สรุปผลการประเมิน",
+      setting: "ตั้งค่าระบบการประเมิน",
+      settings: "ตั้งค่าระบบการประเมิน",
+      report: "ผลการประเมินรายบริษัท",
+      eval: "แบบประเมินบริษัทจัดการเรียนรู้"
+    };
+    if (titles[page]) {
+      document.title = titles[page];
+    }
+
+    document.getElementById("gasFrame").src = GAS_URL + "?" + urlParams.toString();
+  </script>
 </body>
 </html>
