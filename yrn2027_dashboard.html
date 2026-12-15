@@ -39,15 +39,42 @@
       position: fixed;
       z-index: 60;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.14s ease, transform 0.14s ease;
-      max-width: min(340px, calc(100vw - 24px));
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+      max-width: min(360px, calc(100vw - 24px));
     }
     #custom-chart-tooltip.visible {
       opacity: 1;
+      visibility: visible;
     }
-    #custom-chart-tooltip.interactive {
+    #custom-chart-tooltip.visible.interactive {
       pointer-events: auto;
+    }
+    #custom-chart-tooltip.pinned {
+      border-color: rgba(52, 211, 153, 0.85);
+      box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.45), 0 0 0 2px rgba(52, 211, 153, 0.35);
+    }
+    /* Scrollbar ภายในกล่อง Tooltip */
+    .tooltip-scroll {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #64748b rgba(30, 41, 59, 0.6);
+    }
+    .tooltip-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .tooltip-scroll::-webkit-scrollbar-track {
+      background: rgba(30, 41, 59, 0.6);
+      border-radius: 9999px;
+    }
+    .tooltip-scroll::-webkit-scrollbar-thumb {
+      background-color: #64748b;
+      border-radius: 9999px;
+    }
+    .tooltip-scroll::-webkit-scrollbar-thumb:hover {
+      background-color: #94a3b8;
     }
   </style>
 </head>
@@ -337,7 +364,7 @@
     </div>
   </footer>
 
-  <!-- Custom External HTML Tooltip (รองรับตารางรายละเอียด & การแตะบนมือถือ) -->
+  <!-- Custom External HTML Tooltip (รองรับการค้างไว้ ปักหมุด และ Scroll ดูรายละเอียด) -->
   <div id="custom-chart-tooltip" class="bg-slate-900/95 text-white rounded-xl shadow-xl border border-slate-700/80 p-3 text-xs backdrop-blur-sm"></div>
 
   <!-- Script & Realtime Fetch -->
@@ -375,6 +402,15 @@
     let lastViewportWidth = window.innerWidth;
     let lastIsPortrait = window.innerHeight > window.innerWidth;
     let resizeTimer = null;
+
+    // สถานะสำหรับควบคุม Tooltip ให้ค้างไว้และ Scroll ได้สะดวก
+    let isTooltipPinned = false;
+    let isTooltipHovered = false;
+    let pinnedTooltipKey = null;
+    let currentTooltipKey = null;
+    let activeTooltipChart = null;
+    let tooltipHideTimer = null;
+    let lastPinnedAt = 0;
 
     Chart.register(ChartDataLabels);
 
@@ -659,99 +695,218 @@
       return { nickname, schoolName, grade, displayLine };
     }
 
-    function hideCustomTooltip() {
-      const tipEl = document.getElementById('custom-chart-tooltip');
-      if (tipEl) {
-        tipEl.classList.remove('visible', 'interactive');
+    // ========================================================
+    // ระบบจัดการ Popup Tooltip แบบค้างไว้และ Scroll ได้
+    // ========================================================
+    function clearTooltipHideTimer() {
+      if (tooltipHideTimer) {
+        clearTimeout(tooltipHideTimer);
+        tooltipHideTimer = null;
       }
     }
 
-    function createExternalTooltipHandler(datasetTotal, groupDetailsMap = null, detailColumnTitle = 'รายละเอียดที่ระบุ') {
+    function scheduleHideTooltip(delayMs = 260) {
+      clearTooltipHideTimer();
+      tooltipHideTimer = setTimeout(() => {
+        if (!isTooltipPinned && !isTooltipHovered) {
+          hideCustomTooltip(false);
+        }
+      }, delayMs);
+    }
+
+    function hideCustomTooltip(force = false) {
+      if (!force && (isTooltipPinned || isTooltipHovered)) {
+        return;
+      }
+
+      clearTooltipHideTimer();
+      isTooltipPinned = false;
+      isTooltipHovered = false;
+      pinnedTooltipKey = null;
+      currentTooltipKey = null;
+
+      const tipEl = document.getElementById('custom-chart-tooltip');
+      if (tipEl) {
+        tipEl.classList.remove('visible', 'interactive', 'pinned');
+      }
+
+      if (force && activeTooltipChart) {
+        try {
+          if (activeTooltipChart.canvas && activeTooltipChart.ctx) {
+            activeTooltipChart.setActiveElements([]);
+            if (activeTooltipChart.tooltip) {
+              activeTooltipChart.tooltip.setActiveElements([], { x: 0, y: 0 });
+            }
+            activeTooltipChart.update('none');
+          }
+        } catch (_) {}
+      }
+      activeTooltipChart = null;
+    }
+
+    function renderTooltipContentAndPosition({
+      chart,
+      chartKey,
+      dataIndex,
+      datasetTotal,
+      groupDetailsMap,
+      detailColumnTitle,
+      caretX,
+      caretY,
+      isPinned
+    }) {
+      const tipEl = document.getElementById('custom-chart-tooltip');
+      if (!tipEl) return;
+
+      const fullLabel = chart.data.labels[dataIndex] || '';
+      const value = Number(chart.data.datasets[0].data[dataIndex]) || 0;
+      const pct = formatPercent(value, datasetTotal);
+      const subItems = groupDetailsMap ? groupDetailsMap[fullLabel] : null;
+      const hasDetails = !!(subItems && subItems.length > 0);
+      const renderKey = `${chartKey}::${dataIndex}::${isPinned ? 'pinned' : 'hover'}`;
+
+      // ป้องกันการเขียนทับ DOM ซ้ำเมื่อชี้แท่งเดิม (รักษาตำแหน่ง Scroll และไม่ให้กล่องขยับหนีเมาส์)
+      if (currentTooltipKey === renderKey && tipEl.classList.contains('visible')) {
+        return;
+      }
+
+      currentTooltipKey = renderKey;
+      activeTooltipChart = chart;
+
+      if (hasDetails) {
+        const rowsHtml = subItems.map(item => `
+          <tr class="border-t border-slate-700/70">
+            <td class="py-1.5 pr-3 text-slate-200 align-top break-words">${escapeHtml(item.text)}</td>
+            <td class="py-1.5 text-right font-semibold text-emerald-300 whitespace-nowrap align-top">${item.count} คน</td>
+          </tr>
+        `).join('');
+
+        const footerHint = isPinned
+          ? `<div class="mt-2 pt-1.5 border-t border-slate-700/80 flex items-center justify-between gap-2 text-[10px] text-emerald-300">
+               <span>📌 ปักหมุดค้างไว้ (เลื่อนดูรายการได้)</span>
+               <span class="text-slate-400">คลิก ✕ เพื่อปิด</span>
+             </div>`
+          : `<div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[10px] text-slate-400">
+               เลื่อนเมาส์มาในกล่องเพื่อ Scroll • คลิกแท่งเพื่อปักหมุดค้างไว้
+             </div>`;
+
+        tipEl.innerHTML = `
+          <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-700">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-white leading-snug break-words">${escapeHtml(fullLabel)}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">รวมทั้งหมด <span class="text-emerald-400 font-bold">${value} คน</span> (${pct})</div>
+            </div>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); hideCustomTooltip(true);"
+              title="ปิดหน้าต่าง"
+              aria-label="ปิดหน้าต่าง"
+              class="shrink-0 text-slate-300 hover:text-white hover:bg-slate-700 px-2 py-1 rounded-lg bg-slate-800 text-xs leading-none transition"
+            >✕</button>
+          </div>
+          <div class="tooltip-scroll mt-1.5 max-h-56 overflow-y-auto pr-1">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="sticky top-0 bg-slate-900 z-10">
+                <tr class="text-slate-400 border-b border-slate-700/80">
+                  <th class="py-1 pr-3 font-medium">${escapeHtml(detailColumnTitle)}</th>
+                  <th class="py-1 text-right font-medium whitespace-nowrap">จำนวน</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-1.5 pt-1.5 border-t border-slate-600 flex items-center justify-between text-[11px] font-bold text-white">
+            <span>รวม (${subItems.length} รายการ)</span>
+            <span class="text-emerald-400 whitespace-nowrap">${value} คน</span>
+          </div>
+          ${footerHint}
+        `;
+      } else {
+        tipEl.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-1">
+            <div class="font-bold text-white leading-snug break-words">${escapeHtml(fullLabel)}</div>
+            ${isPinned ? `
+              <button
+                type="button"
+                onclick="event.stopPropagation(); hideCustomTooltip(true);"
+                title="ปิดหน้าต่าง"
+                aria-label="ปิดหน้าต่าง"
+                class="shrink-0 text-slate-300 hover:text-white hover:bg-slate-700 px-1.5 py-0.5 rounded bg-slate-800 text-xs leading-none transition"
+              >✕</button>
+            ` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-4 text-slate-200">
+            <span>จำนวนผู้สมัคร</span>
+            <span class="font-bold text-emerald-400 whitespace-nowrap">${value} คน (${pct})</span>
+          </div>
+          ${isPinned ? `<div class="mt-1.5 pt-1 border-t border-slate-700/80 text-[10px] text-emerald-300">📌 ปักหมุดค้างไว้ • คลิกพื้นที่ว่างเพื่อปิด</div>` : ''}
+        `;
+      }
+
+      tipEl.classList.add('visible');
+      if (hasDetails || isPinned) {
+        tipEl.classList.add('interactive');
+      } else {
+        tipEl.classList.remove('interactive');
+      }
+
+      if (isPinned) {
+        tipEl.classList.add('pinned');
+      } else {
+        tipEl.classList.remove('pinned');
+      }
+
+      // คำนวณตำแหน่งกล่องให้อยู่ในกรอบหน้าจอเสมอและใกล้แท่งกราฟเพื่อให้เลื่อนเมาส์เข้าไปง่าย
+      const canvasRect = chart.canvas.getBoundingClientRect();
+      const tipWidth = tipEl.offsetWidth;
+      const tipHeight = tipEl.offsetHeight;
+
+      const anchorX = canvasRect.left + caretX;
+      const anchorY = canvasRect.top + caretY;
+
+      let left = anchorX - tipWidth / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - tipWidth - 12));
+
+      let top = anchorY - tipHeight - 10;
+      if (top < 12) {
+        top = anchorY + 10;
+      }
+      top = Math.max(12, Math.min(top, window.innerHeight - tipHeight - 12));
+
+      tipEl.style.left = `${Math.round(left)}px`;
+      tipEl.style.top = `${Math.round(top)}px`;
+    }
+
+    function createExternalTooltipHandler(chartKey, datasetTotal, groupDetailsMap = null, detailColumnTitle = 'รายละเอียดที่ระบุ') {
       return function(context) {
         const { chart, tooltip } = context;
-        const tipEl = document.getElementById('custom-chart-tooltip');
-        if (!tipEl) return;
 
-        if (tooltip.opacity === 0 || !tooltip.dataPoints || tooltip.dataPoints.length === 0) {
-          hideCustomTooltip();
+        // หากปักหมุดค้างไว้ หรือกำลังชี้/เลื่อนดูในกล่อง Tooltip ให้คงกล่องเดิมไว้
+        if (isTooltipPinned || isTooltipHovered) {
           return;
         }
 
+        if (tooltip.opacity === 0 || !tooltip.dataPoints || tooltip.dataPoints.length === 0) {
+          scheduleHideTooltip(280);
+          return;
+        }
+
+        clearTooltipHideTimer();
         const dp = tooltip.dataPoints[0];
-        const fullLabel = chart.data.labels[dp.dataIndex] || '';
-        const value = Number(dp.raw) || 0;
-        const pct = formatPercent(value, datasetTotal);
-        const subItems = groupDetailsMap ? groupDetailsMap[fullLabel] : null;
-        const { isTouch } = getDeviceContext();
 
-        if (subItems && subItems.length > 0) {
-          const rowsHtml = subItems.map(item => `
-            <tr class="border-t border-slate-700/70">
-              <td class="py-1.5 pr-3 text-slate-200 align-top break-words">${escapeHtml(item.text)}</td>
-              <td class="py-1.5 text-right font-semibold text-emerald-300 whitespace-nowrap align-top">${item.count} คน</td>
-            </tr>
-          `).join('');
-
-          tipEl.innerHTML = `
-            <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-700">
-              <div>
-                <div class="font-bold text-sm text-white">${escapeHtml(fullLabel)}</div>
-                <div class="text-[11px] text-slate-300">รวมทั้งหมด <span class="text-emerald-400 font-bold">${value} คน</span> (${pct})</div>
-              </div>
-              ${isTouch ? `<button type="button" onclick="hideCustomTooltip()" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-slate-800 text-xs leading-none">✕</button>` : ''}
-            </div>
-            <div class="mt-1.5 max-h-52 overflow-y-auto">
-              <table class="w-full text-left border-collapse text-[11px]">
-                <thead>
-                  <tr class="text-slate-400">
-                    <th class="pb-1 pr-3 font-medium">${escapeHtml(detailColumnTitle)}</th>
-                    <th class="pb-1 text-right font-medium whitespace-nowrap">จำนวน</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rowsHtml}
-                </tbody>
-                <tfoot>
-                  <tr class="border-t border-slate-600 font-bold text-white">
-                    <td class="pt-1.5 pr-3">รวม</td>
-                    <td class="pt-1.5 text-right text-emerald-400 whitespace-nowrap">${value} คน</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          `;
-          if (isTouch) tipEl.classList.add('interactive');
-          else tipEl.classList.remove('interactive');
-        } else {
-          tipEl.innerHTML = `
-            <div class="font-bold text-white leading-snug mb-1">${escapeHtml(fullLabel)}</div>
-            <div class="flex items-center justify-between gap-4 text-slate-200">
-              <span>จำนวนผู้สมัคร</span>
-              <span class="font-bold text-emerald-400 whitespace-nowrap">${value} คน (${pct})</span>
-            </div>
-          `;
-          tipEl.classList.remove('interactive');
-        }
-
-        tipEl.classList.add('visible');
-        const canvasRect = chart.canvas.getBoundingClientRect();
-        const tipWidth = tipEl.offsetWidth;
-        const tipHeight = tipEl.offsetHeight;
-
-        const caretX = canvasRect.left + tooltip.caretX;
-        const caretY = canvasRect.top + tooltip.caretY;
-
-        let left = caretX - tipWidth / 2;
-        left = Math.max(12, Math.min(left, window.innerWidth - tipWidth - 12));
-
-        let top = caretY - tipHeight - 14;
-        if (top < 12) {
-          top = caretY + 14;
-        }
-        top = Math.max(12, Math.min(top, window.innerHeight - tipHeight - 12));
-
-        tipEl.style.left = `${Math.round(left)}px`;
-        tipEl.style.top = `${Math.round(top)}px`;
+        renderTooltipContentAndPosition({
+          chart,
+          chartKey,
+          dataIndex: dp.dataIndex,
+          datasetTotal,
+          groupDetailsMap,
+          detailColumnTitle,
+          caretX: tooltip.caretX,
+          caretY: tooltip.caretY,
+          isPinned: false
+        });
       };
     }
 
@@ -764,10 +919,33 @@
         });
       }
 
+      // ตรวจจับการชี้เมาส์เข้า/ออกกล่อง Tooltip เพื่อให้ค้างไว้ขณะเลื่อนดูข้อมูล
+      const tipEl = document.getElementById('custom-chart-tooltip');
+      if (tipEl) {
+        tipEl.addEventListener('mouseenter', () => {
+          isTooltipHovered = true;
+          clearTooltipHideTimer();
+        });
+        tipEl.addEventListener('mouseleave', () => {
+          isTooltipHovered = false;
+          if (!isTooltipPinned) {
+            scheduleHideTooltip(180);
+          }
+        });
+      }
+
+      // คลิกหรือแตะพื้นที่ด้านนอกกราฟและด้านนอก Tooltip เพื่อปิด
       document.addEventListener('pointerdown', (e) => {
-        const tipEl = document.getElementById('custom-chart-tooltip');
-        if (!e.target.closest('canvas') && !(tipEl && tipEl.contains(e.target))) {
-          hideCustomTooltip();
+        const tooltipEl = document.getElementById('custom-chart-tooltip');
+        if (!e.target.closest('canvas') && !(tooltipEl && tooltipEl.contains(e.target))) {
+          hideCustomTooltip(true);
+        }
+      });
+
+      // กดปุ่ม Esc เพื่อปิด Tooltip ที่ปักหมุดไว้
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          hideCustomTooltip(true);
         }
       });
 
@@ -779,7 +957,7 @@
           if (Math.abs(newWidth - lastViewportWidth) > 15 || newIsPortrait !== lastIsPortrait) {
             lastViewportWidth = newWidth;
             lastIsPortrait = newIsPortrait;
-            hideCustomTooltip();
+            hideCustomTooltip(true);
             if (DATA) renderCharts();
           }
         }, 200);
@@ -789,7 +967,7 @@
         setTimeout(() => {
           lastViewportWidth = window.innerWidth;
           lastIsPortrait = window.innerHeight > window.innerWidth;
-          hideCustomTooltip();
+          hideCustomTooltip(true);
           if (DATA) renderCharts();
         }, 250);
       });
@@ -1019,6 +1197,57 @@
             axis: isHorizontal ? 'y' : 'x',
             intersect: false
           },
+          onHover: (event, elements, chart) => {
+            const hit = chart.getElementsAtEventForMode(
+              event,
+              'nearest',
+              { axis: isHorizontal ? 'y' : 'x', intersect: false },
+              true
+            );
+            if (chart.canvas) {
+              chart.canvas.style.cursor = hit.length > 0 ? 'pointer' : 'default';
+            }
+          },
+          onClick: (event, elements, chart) => {
+            const hit = chart.getElementsAtEventForMode(
+              event,
+              'nearest',
+              { axis: isHorizontal ? 'y' : 'x', intersect: false },
+              true
+            );
+            if (!hit || hit.length === 0) {
+              hideCustomTooltip(true);
+              return;
+            }
+
+            const target = hit[0];
+            const dataIndex = target.index;
+            const itemKey = `${key}::${dataIndex}`;
+
+            // คลิกซ้ำแท่งเดิมที่ปักหมุดอยู่แล้วเพื่อปิด
+            if (isTooltipPinned && pinnedTooltipKey === itemKey && (Date.now() - lastPinnedAt > 250)) {
+              hideCustomTooltip(true);
+              return;
+            }
+
+            clearTooltipHideTimer();
+            isTooltipPinned = true;
+            pinnedTooltipKey = itemKey;
+            lastPinnedAt = Date.now();
+
+            const pos = target.element.tooltipPosition();
+            renderTooltipContentAndPosition({
+              chart,
+              chartKey: key,
+              dataIndex,
+              datasetTotal,
+              groupDetailsMap: groupDetails,
+              detailColumnTitle,
+              caretX: pos.x,
+              caretY: pos.y,
+              isPinned: true
+            });
+          },
           layout: {
             padding: {
               top: isHorizontal ? 4 : 36,
@@ -1034,7 +1263,7 @@
             legend: { display: false },
             tooltip: {
               enabled: false,
-              external: createExternalTooltipHandler(datasetTotal, groupDetails, detailColumnTitle)
+              external: createExternalTooltipHandler(key, datasetTotal, groupDetails, detailColumnTitle)
             },
             datalabels: {
               color: (ctx) => {
@@ -1066,6 +1295,7 @@
     function renderCharts() {
       if (!DATA) return;
 
+      hideCustomTooltip(true);
       Object.values(chartInstances).forEach(c => c && c.destroy());
       chartInstances = {};
 
