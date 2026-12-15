@@ -34,6 +34,31 @@
       position: relative;
       width: 100%;
     }
+    /* กล่องเลื่อนแนวนอนภายในกราฟเมื่อแท่งล้นความกว้างหน้าจอ */
+    .chart-scroll-x {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 #f1f5f9;
+      padding-bottom: 4px;
+    }
+    .chart-scroll-x::-webkit-scrollbar {
+      height: 7px;
+    }
+    .chart-scroll-x::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .chart-scroll-x::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .chart-scroll-x::-webkit-scrollbar-thumb:hover {
+      background-color: #94a3b8;
+    }
     /* Custom HTML Tooltip */
     #custom-chart-tooltip {
       position: fixed;
@@ -141,7 +166,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-start">
 
         <!-- Chart 1: รู้ช่องทางการสมัครจาก ... -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
           <div class="flex items-center justify-between gap-2 mb-4">
             <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
               <span>📢</span> รู้ช่องทางการสมัครจาก ...
@@ -156,19 +181,26 @@
           </div>
         </div>
 
-        <!-- Chart 2: วันที่สมัคร -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-              <span>📅</span> วันที่สมัคร
-            </h3>
+        <!-- Chart 2: วันที่สมัคร (แนวนอนเต็มจอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>📅</span> วันที่สมัคร
+              </h3>
+              <span id="scroll-hint-dates" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
+                ↔ เลื่อนซ้าย-ขวาเพื่อดูเพิ่ม
+              </span>
+            </div>
             <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-100 shrink-0" id="badge-dates-count">
               <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
               <span class="text-xs sm:text-sm font-semibold">วัน</span>
             </span>
           </div>
-          <div class="chart-container shrink-0" id="container-dates">
-            <canvas id="chart-dates"></canvas>
+          <div class="chart-scroll-x" id="scroll-dates">
+            <div class="chart-container shrink-0" id="container-dates">
+              <canvas id="chart-dates"></canvas>
+            </div>
           </div>
         </div>
 
@@ -188,39 +220,30 @@
           </div>
         </div>
 
-        <!-- Chart 4: โรงเรียน -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-              <span>🏫</span> โรงเรียน
-            </h3>
+        <!-- Chart 4: โรงเรียน (แนวนอนเต็มจอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>🏫</span> โรงเรียน
+              </h3>
+              <span id="scroll-hint-schools" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
+                ↔ เลื่อนซ้าย-ขวาเพื่อดูเพิ่ม
+              </span>
+            </div>
             <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0" id="badge-schools-count">
               <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
               <span class="text-xs sm:text-sm font-semibold">โรงเรียน</span>
             </span>
           </div>
-          <div class="chart-container shrink-0" id="container-schools">
-            <canvas id="chart-schools"></canvas>
+          <div class="chart-scroll-x" id="scroll-schools">
+            <div class="chart-container shrink-0" id="container-schools">
+              <canvas id="chart-schools"></canvas>
+            </div>
           </div>
         </div>
 
-        <!-- Chart 5: อำเภอที่อาศัย (Fix 16 แท่ง: 15 อำเภอ + นอกจังหวัดน่าน) -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-              <span>📍</span> อำเภอที่อาศัย
-            </h3>
-            <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 shrink-0" id="badge-districts-count">
-              <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
-              <span class="text-xs sm:text-sm font-semibold">/15 อำเภอ</span>
-            </span>
-          </div>
-          <div class="chart-container shrink-0" id="container-districts">
-            <canvas id="chart-districts"></canvas>
-          </div>
-        </div>
-
-        <!-- Chart 6: สังกัดของโรงเรียน -->
+        <!-- Chart 5: สังกัดของโรงเรียน -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-4">
             <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
@@ -236,7 +259,7 @@
           </div>
         </div>
 
-        <!-- Chart 7: ระดับชั้น -->
+        <!-- Chart 6: ระดับชั้น -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-4">
             <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
@@ -252,19 +275,49 @@
           </div>
         </div>
 
-        <!-- Chart 8: ตำบลที่อาศัย -->
+        <!-- Chart 7: อำเภอที่อาศัย (Fix 16 แท่ง: แนวนอนเต็มจอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-              <span>🏡</span> ตำบลที่อาศัย
-            </h3>
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>📍</span> อำเภอที่อาศัย
+              </h3>
+              <span id="scroll-hint-districts" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
+                ↔ เลื่อนซ้าย-ขวาเพื่อดูเพิ่ม
+              </span>
+            </div>
+            <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 shrink-0" id="badge-districts-count">
+              <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
+              <span class="text-xs sm:text-sm font-semibold">/15 อำเภอ</span>
+            </span>
+          </div>
+          <div class="chart-scroll-x" id="scroll-districts">
+            <div class="chart-container shrink-0" id="container-districts">
+              <canvas id="chart-districts"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 8: ตำบลที่อาศัย (แนวนอนเต็มจอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>🏡</span> ตำบลที่อาศัย
+              </h3>
+              <span id="scroll-hint-subdistricts" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
+                ↔ เลื่อนซ้าย-ขวาเพื่อดูเพิ่ม
+              </span>
+            </div>
             <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-100 shrink-0" id="badge-subdistricts-count">
               <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
               <span class="text-xs sm:text-sm font-semibold">ตำบล</span>
             </span>
           </div>
-          <div class="chart-container shrink-0" id="container-subdistricts">
-            <canvas id="chart-subdistricts"></canvas>
+          <div class="chart-scroll-x" id="scroll-subdistricts">
+            <div class="chart-container shrink-0" id="container-subdistricts">
+              <canvas id="chart-subdistricts"></canvas>
+            </div>
           </div>
         </div>
 
@@ -446,10 +499,11 @@
       const isTouch = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
       const isMobile = w < 640;
       const isTablet = w >= 640 && w < 1024;
-      return { w, h, isPortrait, isTouch, isMobile, isTablet };
+      const isShortLandscape = !isPortrait && h < 520;
+      return { w, h, isPortrait, isTouch, isMobile, isTablet, isShortLandscape };
     }
 
-    // ตัดสินใจอัตโนมัติว่ากราฟควรแสดง Horizontal หรือ Vertical เพื่อให้อ่านชัดเจนที่สุด
+    // ตัดสินใจอัตโนมัติว่ากราฟทั่วไปควรแสดง Horizontal หรือ Vertical เพื่อให้อ่านชัดเจนที่สุด
     function decideChartOrientation(labels, containerEl, forceHorizontal = false) {
       if (forceHorizontal) return 'y';
 
@@ -485,11 +539,11 @@
       return 'x';
     }
 
-    // ย่อข้อความแกนอย่างเหมาะสมเมื่อจอแคบ (ชื่อเต็มแสดงใน Tooltip เสมอ)
-    function shortenAxisLabel(label, isHorizontal) {
+    // ย่อข้อความแกนอย่างเหมาะสม (ชื่อเต็มแสดงใน Tooltip เสมอ)
+    function shortenAxisLabel(label, isHorizontal, customLimit = null) {
       const { isMobile } = getDeviceContext();
       const str = String(label || '');
-      const limit = isHorizontal ? (isMobile ? 21 : 34) : (isMobile ? 11 : 16);
+      const limit = customLimit || (isHorizontal ? (isMobile ? 21 : 34) : (isMobile ? 11 : 16));
       return str.length > limit ? str.slice(0, limit - 1) + '…' : str;
     }
 
@@ -858,7 +912,7 @@
         tipEl.classList.remove('pinned');
       }
 
-      // คำนวณตำแหน่งกล่องให้อยู่ในกรอบหน้าจอเสมอและใกล้แท่งกราฟเพื่อให้เลื่อนเมาส์เข้าไปง่าย
+      // คำนวณตำแหน่งกล่องให้อยู่ในกรอบหน้าจอเสมอและใกล้แท่งกราฟ (รองรับการเลื่อนซ้าย-ขวาภายในกราฟ)
       const canvasRect = chart.canvas.getBoundingClientRect();
       const tipWidth = tipEl.offsetWidth;
       const tipHeight = tipEl.offsetHeight;
@@ -918,6 +972,13 @@
           renderQuotes();
         });
       }
+
+      // ซ่อน Tooltip เมื่อผู้ใช้เลื่อนกราฟในแนวนอน เพื่อไม่ให้กล่องลอยค้างผิดตำแหน่ง
+      document.querySelectorAll('.chart-scroll-x').forEach((el) => {
+        el.addEventListener('scroll', () => {
+          hideCustomTooltip(true);
+        }, { passive: true });
+      });
 
       // ตรวจจับการชี้เมาส์เข้า/ออกกล่อง Tooltip เพื่อให้ค้างไว้ขณะเลื่อนดูข้อมูล
       const tipEl = document.getElementById('custom-chart-tooltip');
@@ -1091,23 +1152,29 @@
       setBadgeCount('badge-dates-count', Object.keys(DATA.applyDates || {}).length, 'วัน');
       setBadgeCount('badge-camps-count', Object.keys(DATA.camps || {}).length, 'แคมป์');
       setBadgeCount('badge-schools-count', Object.keys(DATA.schools || {}).length, 'โรงเรียน');
-      setBadgeCount('badge-districts-count', DATA.activeNanDistrictCount || 0, '/15 อำเภอ');
       setBadgeCount('badge-affiliations-count', Object.keys(DATA.affiliations || {}).length, 'สังกัด');
       setBadgeCount('badge-grades-count', Object.keys(DATA.grades || {}).length, 'ระดับชั้น');
+      setBadgeCount('badge-districts-count', DATA.activeNanDistrictCount || 0, '/15 อำเภอ');
       setBadgeCount('badge-subdistricts-count', Object.keys(DATA.subdistricts || {}).length, 'ตำบล');
       setBadgeCount('badge-devices-count', Object.keys(DATA.devices || {}).length, 'ประเภท');
     }
 
-    // สร้างกราฟแท่งแบบอัตโนมัติพร้อม Layout สม่ำเสมอ ไม่ซ้อนทับ
+    // สร้างกราฟแท่งแบบอัตโนมัติ + รองรับโหมดเรียงแนวนอน (Fit Screen Width & เลื่อนซ้าย-ขวาได้เมื่อแท่งล้น)
     function buildSmartBarChart({
       key,
       canvasId,
       containerId,
+      scrollWrapperId = null,
+      scrollHintId = null,
       dataObj,
       color,
       groupDetails = null,
       detailColumnTitle = 'รายละเอียดที่ระบุ',
-      forceHorizontal = false
+      forceHorizontal = false,
+      horizontalScrollable = false,
+      minSlotWidth = null,
+      labelRotation = null,
+      maxLabelLength = null
     }) {
       const canvas = document.getElementById(canvasId);
       const container = document.getElementById(containerId);
@@ -1118,20 +1185,55 @@
       const datasetTotal = values.reduce((sum, v) => sum + v, 0);
       const maxVal = Math.max(...values, 1);
 
-      const { isMobile } = getDeviceContext();
-      const indexAxis = decideChartOrientation(labels, container, forceHorizontal);
+      const { isMobile, isTablet, isShortLandscape } = getDeviceContext();
+      const indexAxis = horizontalScrollable ? 'x' : decideChartOrientation(labels, container, forceHorizontal);
       const isHorizontal = indexAxis === 'y';
 
-      // กำหนดความสูงชัดเจนตามจำนวนแท่งจริง ป้องกันแท่งบีบซ้อนทับกัน
-      if (isHorizontal) {
-        const rowHeight = isMobile ? 34 : 36;
-        const dynamicHeight = Math.max(190, labels.length * rowHeight + 48);
-        container.style.height = `${dynamicHeight}px`;
-        container.style.minHeight = `${dynamicHeight}px`;
+      // คำนวณขนาดความกว้างและความสูงของ Container
+      if (horizontalScrollable) {
+        const scrollWrapper = scrollWrapperId ? document.getElementById(scrollWrapperId) : container.parentElement;
+        const scrollHintEl = scrollHintId ? document.getElementById(scrollHintId) : null;
+
+        // รีเซ็ตความกว้างก่อนวัดพื้นที่จริงตาม orientation ปัจจุบัน
+        container.style.width = '100%';
+        const availableWidth = (scrollWrapper && scrollWrapper.clientWidth)
+          ? scrollWrapper.clientWidth
+          : Math.max(window.innerWidth - 48, 280);
+
+        const slotCfg = minSlotWidth || { mobile: 68, tablet: 74, desktop: 78 };
+        const slotPx = isMobile ? slotCfg.mobile : (isTablet ? slotCfg.tablet : slotCfg.desktop);
+        const yAxisReservePx = 46;
+        const requiredWidth = Math.max(labels.length, 1) * slotPx + yAxisReservePx;
+        const isOverflowing = requiredWidth > availableWidth + 2;
+
+        container.style.width = isOverflowing ? `${Math.ceil(requiredWidth)}px` : '100%';
+
+        // ปรับความสูงให้พอดีกับแนวตั้ง/แนวนอนของหน้าจอ
+        const chartHeight = isShortLandscape ? 255 : (isMobile ? 320 : (isTablet ? 340 : 360));
+        container.style.height = `${chartHeight}px`;
+        container.style.minHeight = `${chartHeight}px`;
+
+        if (scrollHintEl) {
+          if (isOverflowing) {
+            scrollHintEl.classList.remove('hidden');
+            scrollHintEl.classList.add('inline-flex');
+          } else {
+            scrollHintEl.classList.add('hidden');
+            scrollHintEl.classList.remove('inline-flex');
+          }
+        }
       } else {
-        const verticalHeight = isMobile ? 275 : 310;
-        container.style.height = `${verticalHeight}px`;
-        container.style.minHeight = `${verticalHeight}px`;
+        container.style.width = '100%';
+        if (isHorizontal) {
+          const rowHeight = isMobile ? 34 : 36;
+          const dynamicHeight = Math.max(190, labels.length * rowHeight + 48);
+          container.style.height = `${dynamicHeight}px`;
+          container.style.minHeight = `${dynamicHeight}px`;
+        } else {
+          const verticalHeight = isShortLandscape ? 245 : (isMobile ? 275 : 310);
+          container.style.height = `${verticalHeight}px`;
+          container.style.minHeight = `${verticalHeight}px`;
+        }
       }
 
       const rawStep = Math.ceil(maxVal / 5);
@@ -1152,8 +1254,7 @@
           color: '#64748b'
         },
         grid: { color: '#f1f5f9' },
-        // ให้แท่งที่ยาวสุดขยายเต็มพื้นที่พอดี ไม่เหลือที่ว่างด้านขวามากเกินไป
-        suggestedMax: isHorizontal ? maxVal : Math.ceil(maxVal * 1.15)
+        suggestedMax: isHorizontal ? maxVal : Math.ceil(maxVal * 1.18)
       };
 
       const categoryScaleConfig = {
@@ -1161,11 +1262,13 @@
         ticks: {
           autoSkip: false,
           padding: 6,
-          font: { family: 'Noto Sans Thai', size: isMobile ? 11 : 12 },
+          minRotation: (!isHorizontal && labelRotation) ? labelRotation.min : 0,
+          maxRotation: (!isHorizontal && labelRotation) ? labelRotation.max : (isHorizontal ? 0 : 45),
+          font: { family: 'Noto Sans Thai', size: isMobile ? 10.5 : 11.5 },
           color: '#334155',
           callback: function(val) {
             const rawLabel = this.getLabelForValue(val);
-            const shortLabel = shortenAxisLabel(rawLabel, isHorizontal);
+            const shortLabel = shortenAxisLabel(rawLabel, isHorizontal, maxLabelLength);
             if (groupDetails && groupDetails[rawLabel] && groupDetails[rawLabel].length > 0) {
               return `${shortLabel} ⓘ`;
             }
@@ -1185,7 +1288,7 @@
             borderRadius: 6,
             borderSkipped: false,
             barThickness: isHorizontal ? (isMobile ? 16 : 18) : undefined,
-            maxBarThickness: isHorizontal ? 20 : (isMobile ? 38 : 48)
+            maxBarThickness: isHorizontal ? 20 : (isMobile ? 34 : 44)
           }]
         },
         options: {
@@ -1250,9 +1353,9 @@
           },
           layout: {
             padding: {
-              top: isHorizontal ? 4 : 36,
-              right: isHorizontal ? (isMobile ? 76 : 86) : 10,
-              left: 2,
+              top: isHorizontal ? 4 : 40,
+              right: isHorizontal ? (isMobile ? 76 : 86) : 14,
+              left: isHorizontal ? 2 : 8,
               bottom: 2
             }
           },
@@ -1299,6 +1402,7 @@
       Object.values(chartInstances).forEach(c => c && c.destroy());
       chartInstances = {};
 
+      // 1. รู้ช่องทางการสมัครจาก ...
       buildSmartBarChart({
         key: 'channels',
         canvasId: 'chart-channels',
@@ -1309,14 +1413,22 @@
         detailColumnTitle: 'รายละเอียดที่ระบุ'
       });
 
+      // 2. วันที่สมัคร (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
       buildSmartBarChart({
         key: 'dates',
         canvasId: 'chart-dates',
         containerId: 'container-dates',
+        scrollWrapperId: 'scroll-dates',
+        scrollHintId: 'scroll-hint-dates',
         dataObj: DATA.applyDates,
-        color: '#8b5cf6'
+        color: '#8b5cf6',
+        horizontalScrollable: true,
+        minSlotWidth: { mobile: 68, tablet: 74, desktop: 78 },
+        labelRotation: { min: 0, max: 35 },
+        maxLabelLength: 12
       });
 
+      // 3. แคมป์ที่เคยเข้า
       buildSmartBarChart({
         key: 'camps',
         canvasId: 'chart-camps',
@@ -1328,26 +1440,22 @@
         detailColumnTitle: 'รุ่นปี'
       });
 
+      // 4. โรงเรียน (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
       buildSmartBarChart({
         key: 'schools',
         canvasId: 'chart-schools',
         containerId: 'container-schools',
+        scrollWrapperId: 'scroll-schools',
+        scrollHintId: 'scroll-hint-schools',
         dataObj: DATA.schools,
-        color: '#10b981'
+        color: '#10b981',
+        horizontalScrollable: true,
+        minSlotWidth: { mobile: 70, tablet: 78, desktop: 84 },
+        labelRotation: { min: 35, max: 45 },
+        maxLabelLength: 20
       });
 
-      buildSmartBarChart({
-        key: 'districts',
-        canvasId: 'chart-districts',
-        containerId: 'container-districts',
-        dataObj: DATA.districts,
-        forceHorizontal: true,
-        color: (label, val) => {
-          if (label === OUTSIDE_NAN_LABEL) return '#64748b';
-          return val > 0 ? '#f59e0b' : '#e2e8f0';
-        }
-      });
-
+      // 5. สังกัดของโรงเรียน
       buildSmartBarChart({
         key: 'affiliations',
         canvasId: 'chart-affiliations',
@@ -1356,6 +1464,7 @@
         color: '#6366f1'
       });
 
+      // 6. ระดับชั้น
       buildSmartBarChart({
         key: 'grades',
         canvasId: 'chart-grades',
@@ -1364,14 +1473,40 @@
         color: '#ec4899'
       });
 
+      // 7. อำเภอที่อาศัย (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
+      buildSmartBarChart({
+        key: 'districts',
+        canvasId: 'chart-districts',
+        containerId: 'container-districts',
+        scrollWrapperId: 'scroll-districts',
+        scrollHintId: 'scroll-hint-districts',
+        dataObj: DATA.districts,
+        horizontalScrollable: true,
+        minSlotWidth: { mobile: 62, tablet: 68, desktop: 68 },
+        labelRotation: { min: 35, max: 45 },
+        maxLabelLength: 18,
+        color: (label, val) => {
+          if (label === OUTSIDE_NAN_LABEL) return '#64748b';
+          return val > 0 ? '#f59e0b' : '#e2e8f0';
+        }
+      });
+
+      // 8. ตำบลที่อาศัย (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
       buildSmartBarChart({
         key: 'subdistricts',
         canvasId: 'chart-subdistricts',
         containerId: 'container-subdistricts',
+        scrollWrapperId: 'scroll-subdistricts',
+        scrollHintId: 'scroll-hint-subdistricts',
         dataObj: DATA.subdistricts,
-        color: '#06b6d4'
+        color: '#06b6d4',
+        horizontalScrollable: true,
+        minSlotWidth: { mobile: 64, tablet: 72, desktop: 76 },
+        labelRotation: { min: 35, max: 45 },
+        maxLabelLength: 18
       });
 
+      // 9. อุปกรณ์ที่ใช้สมัคร
       buildSmartBarChart({
         key: 'devices',
         canvasId: 'chart-devices',
