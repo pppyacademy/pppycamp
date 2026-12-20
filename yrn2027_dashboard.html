@@ -66,8 +66,16 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
-      max-width: min(360px, calc(100vw - 24px));
+      max-width: min(390px, calc(100vw - 24px));
+    }
+    /* ขยายความกว้างพิเศษสำหรับ Popup ตาราง 3 คอลัมน์ (เช่น ระดับชั้น: โรงเรียน | สังกัด | จำนวน) */
+    #custom-chart-tooltip.tooltip-wide {
+      max-width: min(520px, calc(100vw - 24px));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #custom-chart-tooltip {
+        transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+      }
     }
     #custom-chart-tooltip.visible {
       opacity: 1;
@@ -89,6 +97,7 @@
     }
     .tooltip-scroll::-webkit-scrollbar {
       width: 6px;
+      height: 6px;
     }
     .tooltip-scroll::-webkit-scrollbar-track {
       background: rgba(30, 41, 59, 0.6);
@@ -181,26 +190,19 @@
           </div>
         </div>
 
-        <!-- Chart 2: วันที่สมัคร (แนวนอนเต็มจอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
+        <!-- Chart 2: วันที่สมัคร (กราฟแท่งแนวนอน) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
-          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-                <span>📅</span> วันที่สมัคร
-              </h3>
-              <span id="scroll-hint-dates" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
-                ↔ เลื่อนซ้าย-ขวาเพื่อดูเพิ่ม
-              </span>
-            </div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <span>📅</span> วันที่สมัคร
+            </h3>
             <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-100 shrink-0" id="badge-dates-count">
               <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
               <span class="text-xs sm:text-sm font-semibold">วัน</span>
             </span>
           </div>
-          <div class="chart-scroll-x" id="scroll-dates">
-            <div class="chart-container shrink-0" id="container-dates">
-              <canvas id="chart-dates"></canvas>
-            </div>
+          <div class="chart-container shrink-0" id="container-dates">
+            <canvas id="chart-dates"></canvas>
           </div>
         </div>
 
@@ -220,35 +222,33 @@
           </div>
         </div>
 
-        <!-- Chart 4: โรงเรียน (แนวนอนเต็มจอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
+        <!-- Chart 4: โรงเรียน (กราฟแท่งแนวนอน) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
-          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-                <span>🏫</span> โรงเรียน
-              </h3>
-              <span id="scroll-hint-schools" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
-                ↔ เลื่อนซ้าย-ขวาเพื่อดูเพิ่ม
-              </span>
-            </div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <span>🏫</span> โรงเรียน
+            </h3>
             <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0" id="badge-schools-count">
               <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
               <span class="text-xs sm:text-sm font-semibold">โรงเรียน</span>
             </span>
           </div>
-          <div class="chart-scroll-x" id="scroll-schools">
-            <div class="chart-container shrink-0" id="container-schools">
-              <canvas id="chart-schools"></canvas>
-            </div>
+          <div class="chart-container shrink-0" id="container-schools">
+            <canvas id="chart-schools"></canvas>
           </div>
         </div>
 
-        <!-- Chart 5: สังกัดของโรงเรียน -->
+        <!-- Chart 5: สังกัดของโรงเรียน (พร้อม Popup ตาราง ชื่อโรงเรียน + จำนวนนักเรียน) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-              <span>🏛️</span> สังกัดของโรงเรียน
-            </h3>
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>🏛️</span> สังกัดของโรงเรียน
+              </h3>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50/80 text-indigo-600">
+                ⓘ ชี้/คลิกดูรายชื่อโรงเรียน
+              </span>
+            </div>
             <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0" id="badge-affiliations-count">
               <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
               <span class="text-xs sm:text-sm font-semibold">สังกัด</span>
@@ -259,12 +259,17 @@
           </div>
         </div>
 
-        <!-- Chart 6: ระดับชั้น -->
+        <!-- Chart 6: ระดับชั้น (พร้อม Popup ตาราง ชื่อโรงเรียน + สังกัด + จำนวนนักเรียน) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-              <span>🎓</span> ระดับชั้น
-            </h3>
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>🎓</span> ระดับชั้น
+              </h3>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-pink-50/80 text-pink-600">
+                ⓘ ชี้/คลิกดูโรงเรียนและสังกัด
+              </span>
+            </div>
             <span class="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-pink-50 text-pink-700 border border-pink-100 shrink-0" id="badge-grades-count">
               <span class="text-lg sm:text-xl font-extrabold leading-none">--</span>
               <span class="text-xs sm:text-sm font-semibold">ระดับชั้น</span>
@@ -298,13 +303,16 @@
           </div>
         </div>
 
-        <!-- Chart 8: ตำบลที่อาศัย (แนวนอนเต็มจอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
+        <!-- Chart 8: ตำบลที่อาศัย (พร้อม Popup ระบุอำเภอ + เลื่อนซ้ายขวาได้เมื่อล้น) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-col lg:col-span-2">
           <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <div class="flex items-center gap-2 flex-wrap">
               <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
                 <span>🏡</span> ตำบลที่อาศัย
               </h3>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-50 text-cyan-700">
+                ⓘ ชี้/คลิกแท่งเพื่อดูอำเภอ
+              </span>
               <span id="scroll-hint-subdistricts" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
                 ↔ เลื่อนซ้าย-ขวาเพื่อดูเพิ่ม
               </span>
@@ -342,7 +350,7 @@
 
     <!-- Applicant Voices Section -->
     <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-7 shadow-sm space-y-5 sm:space-y-6">
-      
+
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4 sm:pb-5">
         <div>
           <h2 class="text-base sm:text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -354,10 +362,10 @@
         </div>
         <!-- Search filter -->
         <div class="relative w-full sm:w-72">
-          <input 
-            type="text" 
-            id="quote-search" 
-            placeholder="ค้นหาชื่อเล่น, โรงเรียน, หรือข้อความ..." 
+          <input
+            type="text"
+            id="quote-search"
+            placeholder="ค้นหาชื่อเล่น, โรงเรียน, หรือข้อความ..."
             class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
           >
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -366,23 +374,23 @@
 
       <!-- 3 Main Buttons -->
       <div class="flex flex-wrap gap-2 sm:gap-3">
-        <button 
-          id="btn-part-why" 
-          onclick="switchPart('why')" 
+        <button
+          id="btn-part-why"
+          onclick="switchPart('why')"
           class="part-btn active flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm"
         >
           <span>🎯</span> 1. ทำไมถึงอยากสมัคร Young รักษ์น่าน
         </button>
-        <button 
-          id="btn-part-growth" 
-          onclick="switchPart('growth')" 
+        <button
+          id="btn-part-growth"
+          onclick="switchPart('growth')"
           class="part-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200"
         >
           <span>🌱</span> 2. สิ่งที่พัฒนาขึ้นหลังผ่านเพาะพันธุ์ปัญญา
         </button>
-        <button 
-          id="btn-part-memory" 
-          onclick="switchPart('memory')" 
+        <button
+          id="btn-part-memory"
+          onclick="switchPart('memory')"
           class="part-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200"
         >
           <span>✨</span> 3. ความทรงจำดี ๆ กับเพาะพันธุ์ปัญญา
@@ -418,7 +426,7 @@
   </footer>
 
   <!-- Custom External HTML Tooltip (รองรับการค้างไว้ ปักหมุด และ Scroll ดูรายละเอียด) -->
-  <div id="custom-chart-tooltip" class="bg-slate-900/95 text-white rounded-xl shadow-xl border border-slate-700/80 p-3 text-xs backdrop-blur-sm"></div>
+  <div id="custom-chart-tooltip" role="dialog" aria-label="รายละเอียดข้อมูลกราฟ" class="bg-slate-900/95 text-white rounded-xl shadow-xl border border-slate-700/80 p-3 text-xs backdrop-blur-sm"></div>
 
   <!-- Script & Realtime Fetch -->
   <script>
@@ -492,6 +500,13 @@
       return `${((value / total) * 100).toFixed(1)}%`;
     }
 
+    function formatDistrictName(name) {
+      const str = String(name || '').trim();
+      if (!str || str === '(ไม่ระบุอำเภอ)') return 'ไม่ระบุอำเภอ';
+      if (/^(อำเภอ|อ\.|เขต)/i.test(str)) return str;
+      return `อำเภอ${str}`;
+    }
+
     function getDeviceContext() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -543,7 +558,7 @@
     function shortenAxisLabel(label, isHorizontal, customLimit = null) {
       const { isMobile } = getDeviceContext();
       const str = String(label || '');
-      const limit = customLimit || (isHorizontal ? (isMobile ? 21 : 34) : (isMobile ? 11 : 16));
+      const limit = customLimit || (isHorizontal ? (isMobile ? 22 : 38) : (isMobile ? 11 : 16));
       return str.length > limit ? str.slice(0, limit - 1) + '…' : str;
     }
 
@@ -560,7 +575,7 @@
       return str;
     }
 
-    // จัดเรียงวันที่สมัครจากเก่าไปใหม่ (ใช้ logic yyyy-mm-dd แต่คงการแสดงผล dd-mm-yyyy ตามเดิม)
+    // จัดเรียงวันที่สมัครจากเก่าไปใหม่ (คงการแสดงผล dd-mm-yyyy ตามเดิม)
     function processApplyDates(rawDates) {
       const cleaned = {};
       for (const [k, v] of Object.entries(rawDates || {})) {
@@ -694,19 +709,16 @@
         if (normalized && Object.prototype.hasOwnProperty.call(nanCounts, normalized)) {
           nanCounts[normalized] += val;
         } else {
-          // รวมค่าว่าง, "ไม่ต้องระบุ", หรือชื่ออำเภอ/จังหวัดอื่น ลงใน "นอกจังหวัดน่าน"
           outsideCount += val;
         }
       }
 
-      // กรณีมีแถวใน Google Sheet ที่ช่องอำเภอเป็นค่าว่าง (ถูกตัดออกจาก raw.districts) ให้บวกเข้า "นอกจังหวัดน่าน"
       const nanSum = Object.values(nanCounts).reduce((s, v) => s + v, 0);
       const accountedTotal = nanSum + outsideCount;
       if (totalApplicants > accountedTotal) {
         outsideCount += (totalApplicants - accountedTotal);
       }
 
-      // เรียง 15 อำเภอจากมากไปน้อย (ถ้าเท่ากันเรียงตามตัวอักษรไทย)
       const sortedNan = NAN_DISTRICTS.slice().sort((a, b) => {
         if (nanCounts[b] !== nanCounts[a]) return nanCounts[b] - nanCounts[a];
         return a.localeCompare(b, 'th');
@@ -726,11 +738,9 @@
       const rawStudent = (q.student || '').trim();
       const rawSchool = (q.school || '').trim();
 
-      // ดึงชื่อเล่นจากวงเล็บท้ายสุดของ student
       const nickMatch = rawStudent.match(/\(([^()]+)\)\s*$/);
       const nickname = nickMatch ? nickMatch[1].trim() : rawStudent;
 
-      // แยกชื่อโรงเรียนและระดับชั้น (รองรับชื่อโรงเรียนที่มีวงเล็บข้างใน เช่น "บ้านดอน (ศรีเสริมกสิกร) (ประถมศึกษา 6)")
       let schoolName = rawSchool;
       let grade = '';
       const gradeMatch = rawSchool.match(/^(.*?)\s*\(((?:ประถมศึกษา|มัธยมศึกษา|ป\.|ม\.|ปวช\.|ปวส\.|อนุบาล|เทียบเท่า|กศน\.|สกร\.)[^()]*)\)\s*$/i);
@@ -751,6 +761,7 @@
 
     // ========================================================
     // ระบบจัดการ Popup Tooltip แบบค้างไว้และ Scroll ได้
+    // (รองรับทั้งตาราง 2 คอลัมน์, ตาราง 3 คอลัมน์ และข้อมูลอำเภอของตำบล)
     // ========================================================
     function clearTooltipHideTimer() {
       if (tooltipHideTimer) {
@@ -781,7 +792,7 @@
 
       const tipEl = document.getElementById('custom-chart-tooltip');
       if (tipEl) {
-        tipEl.classList.remove('visible', 'interactive', 'pinned');
+        tipEl.classList.remove('visible', 'interactive', 'pinned', 'tooltip-wide');
       }
 
       if (force && activeTooltipChart) {
@@ -804,7 +815,7 @@
       dataIndex,
       datasetTotal,
       groupDetailsMap,
-      detailColumnTitle,
+      detailConfig,
       caretX,
       caretY,
       isPinned
@@ -816,7 +827,7 @@
       const value = Number(chart.data.datasets[0].data[dataIndex]) || 0;
       const pct = formatPercent(value, datasetTotal);
       const subItems = groupDetailsMap ? groupDetailsMap[fullLabel] : null;
-      const hasDetails = !!(subItems && subItems.length > 0);
+      const mode = (detailConfig && detailConfig.mode) ? detailConfig.mode : 'table';
       const renderKey = `${chartKey}::${dataIndex}::${isPinned ? 'pinned' : 'hover'}`;
 
       // ป้องกันการเขียนทับ DOM ซ้ำเมื่อชี้แท่งเดิม (รักษาตำแหน่ง Scroll และไม่ให้กล่องขยับหนีเมาส์)
@@ -827,22 +838,116 @@
       currentTooltipKey = renderKey;
       activeTooltipChart = chart;
 
-      if (hasDetails) {
-        const rowsHtml = subItems.map(item => `
-          <tr class="border-t border-slate-700/70">
-            <td class="py-1.5 pr-3 text-slate-200 align-top break-words">${escapeHtml(item.text)}</td>
-            <td class="py-1.5 text-right font-semibold text-emerald-300 whitespace-nowrap align-top">${item.count} คน</td>
-          </tr>
-        `).join('');
+      const closeBtnHtml = `
+        <button
+          type="button"
+          onclick="event.stopPropagation(); hideCustomTooltip(true);"
+          title="ปิดหน้าต่าง"
+          aria-label="ปิดหน้าต่าง"
+          class="shrink-0 text-slate-300 hover:text-white hover:bg-slate-700 px-2 py-1 rounded-lg bg-slate-800 text-xs leading-none transition"
+        >✕</button>
+      `;
 
-        const footerHint = isPinned
-          ? `<div class="mt-2 pt-1.5 border-t border-slate-700/80 flex items-center justify-between gap-2 text-[10px] text-emerald-300">
-               <span>📌 ปักหมุดค้างไว้ (เลื่อนดูรายการได้)</span>
-               <span class="text-slate-400">คลิก ✕ เพื่อปิด</span>
-             </div>`
-          : `<div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[10px] text-slate-400">
-               เลื่อนเมาส์มาในกล่องเพื่อ Scroll • คลิกแท่งเพื่อปักหมุดค้างไว้
-             </div>`;
+      const footerHintHtml = isPinned
+        ? `<div class="mt-2 pt-1.5 border-t border-slate-700/80 flex items-center justify-between gap-2 text-[10px] text-emerald-300">
+             <span>📌 ปักหมุดค้างไว้ (เลื่อนดูรายการได้)</span>
+             <span class="text-slate-400">คลิก ✕ หรือพื้นที่ว่างเพื่อปิด</span>
+           </div>`
+        : `<div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[10px] text-slate-400">
+             เลื่อนเมาส์มาในกล่องเพื่อ Scroll • คลิกแท่งเพื่อปักหมุดค้างไว้
+           </div>`;
+
+      let isInteractive = isPinned;
+      let isWide = false;
+
+      // กรณีพิเศษ: กราฟ "ตำบลที่อาศัย" -> แสดงว่าอยู่ในอำเภอใด (+ ตารางแยกจำนวนหากชื่อตำบลซ้ำข้ามอำเภอ)
+      if (mode === 'subdistrict' && subItems && subItems.length > 0) {
+        const hasMultipleDistricts = subItems.length > 1;
+        isInteractive = isPinned || hasMultipleDistricts;
+
+        if (!hasMultipleDistricts) {
+          const districtText = formatDistrictName(subItems[0].district);
+          tipEl.innerHTML = `
+            <div class="flex items-start justify-between gap-3 pb-1.5 border-b border-slate-700/80">
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-white leading-snug break-words">ตำบล${escapeHtml(fullLabel)}</div>
+                <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 font-semibold text-[11px]">
+                  <span>📍</span>
+                  <span>${escapeHtml(districtText)}</span>
+                </div>
+              </div>
+              ${isPinned ? closeBtnHtml : ''}
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-4 text-slate-200">
+              <span>จำนวนผู้สมัคร</span>
+              <span class="font-bold text-emerald-400 whitespace-nowrap">${value} คน (${pct})</span>
+            </div>
+            ${isPinned ? `<div class="mt-1.5 pt-1 border-t border-slate-700/80 text-[10px] text-emerald-300">📌 ปักหมุดค้างไว้ • คลิกพื้นที่ว่างเพื่อปิด</div>` : ''}
+          `;
+        } else {
+          const rowsHtml = subItems.map(item => `
+            <tr class="border-t border-slate-700/70">
+              <td class="py-1.5 pr-3 text-slate-200 align-top break-words">${escapeHtml(formatDistrictName(item.district))}</td>
+              <td class="py-1.5 text-right font-semibold text-emerald-300 whitespace-nowrap align-top">${item.count} คน</td>
+            </tr>
+          `).join('');
+
+          tipEl.innerHTML = `
+            <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-700">
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-white leading-snug break-words">ตำบล${escapeHtml(fullLabel)}</div>
+                <div class="text-[11px] text-cyan-300 mt-0.5">📍 พบใน ${subItems.length} อำเภอ • รวม <span class="text-emerald-400 font-bold">${value} คน</span> (${pct})</div>
+              </div>
+              ${closeBtnHtml}
+            </div>
+            <div tabindex="0" role="region" aria-label="รายชื่ออำเภอของตำบล${escapeHtml(fullLabel)}" class="tooltip-scroll mt-1.5 max-h-52 overflow-y-auto pr-1">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead class="sticky top-0 bg-slate-900 z-10">
+                  <tr class="text-slate-400 border-b border-slate-700/80">
+                    <th scope="col" class="py-1 pr-3 font-medium">อำเภอ</th>
+                    <th scope="col" class="py-1 text-right font-medium whitespace-nowrap">จำนวนนักเรียน</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+            <div class="mt-1.5 pt-1.5 border-t border-slate-600 flex items-center justify-between text-[11px] font-bold text-white">
+              <span>รวม (${subItems.length} อำเภอ)</span>
+              <span class="text-emerald-400 whitespace-nowrap">${value} คน</span>
+            </div>
+            ${footerHintHtml}
+          `;
+        }
+      } else if (subItems && subItems.length > 0) {
+        // กรณีตารางรายละเอียด (2 คอลัมน์ หรือ 3 คอลัมน์)
+        isInteractive = true;
+        const columns = (detailConfig && detailConfig.columns) ? detailConfig.columns : [
+          { key: 'text', label: (detailConfig && detailConfig.columnTitle) || 'รายละเอียดที่ระบุ', align: 'left' },
+          { key: 'count', label: 'จำนวน', align: 'right', format: v => `${v} คน` }
+        ];
+        isWide = columns.length >= 3;
+        const summaryUnit = (detailConfig && detailConfig.summaryUnit) || 'รายการ';
+
+        const theadHtml = columns.map((col, idx) => {
+          const isLast = idx === columns.length - 1;
+          const alignClass = col.align === 'right' ? 'text-right whitespace-nowrap' : (isLast ? '' : 'pr-3');
+          return `<th scope="col" class="py-1.5 ${alignClass} font-medium">${escapeHtml(col.label)}</th>`;
+        }).join('');
+
+        const rowsHtml = subItems.map(item => {
+          const cellsHtml = columns.map((col, idx) => {
+            const rawVal = item[col.key];
+            const displayVal = col.format ? col.format(rawVal, item) : (rawVal ?? '-');
+            if (col.align === 'right') {
+              return `<td class="py-1.5 text-right font-semibold text-emerald-300 whitespace-nowrap align-top">${escapeHtml(displayVal)}</td>`;
+            }
+            const toneClass = idx === 0 ? 'text-slate-100 font-medium' : 'text-slate-300';
+            return `<td class="py-1.5 pr-3 ${toneClass} align-top break-words">${escapeHtml(displayVal)}</td>`;
+          }).join('');
+          return `<tr class="border-t border-slate-700/70">${cellsHtml}</tr>`;
+        }).join('');
 
         tipEl.innerHTML = `
           <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-700">
@@ -850,20 +955,13 @@
               <div class="font-bold text-sm text-white leading-snug break-words">${escapeHtml(fullLabel)}</div>
               <div class="text-[11px] text-slate-300 mt-0.5">รวมทั้งหมด <span class="text-emerald-400 font-bold">${value} คน</span> (${pct})</div>
             </div>
-            <button
-              type="button"
-              onclick="event.stopPropagation(); hideCustomTooltip(true);"
-              title="ปิดหน้าต่าง"
-              aria-label="ปิดหน้าต่าง"
-              class="shrink-0 text-slate-300 hover:text-white hover:bg-slate-700 px-2 py-1 rounded-lg bg-slate-800 text-xs leading-none transition"
-            >✕</button>
+            ${closeBtnHtml}
           </div>
-          <div class="tooltip-scroll mt-1.5 max-h-56 overflow-y-auto pr-1">
+          <div tabindex="0" role="region" aria-label="ตารางรายละเอียดของ ${escapeHtml(fullLabel)}" class="tooltip-scroll mt-1.5 max-h-60 overflow-y-auto pr-1">
             <table class="w-full text-left border-collapse text-[11px]">
               <thead class="sticky top-0 bg-slate-900 z-10">
                 <tr class="text-slate-400 border-b border-slate-700/80">
-                  <th class="py-1 pr-3 font-medium">${escapeHtml(detailColumnTitle)}</th>
-                  <th class="py-1 text-right font-medium whitespace-nowrap">จำนวน</th>
+                  ${theadHtml}
                 </tr>
               </thead>
               <tbody>
@@ -872,12 +970,13 @@
             </table>
           </div>
           <div class="mt-1.5 pt-1.5 border-t border-slate-600 flex items-center justify-between text-[11px] font-bold text-white">
-            <span>รวม (${subItems.length} รายการ)</span>
+            <span>รวม (${subItems.length} ${escapeHtml(summaryUnit)})</span>
             <span class="text-emerald-400 whitespace-nowrap">${value} คน</span>
           </div>
-          ${footerHint}
+          ${footerHintHtml}
         `;
       } else {
+        // Tooltip พื้นฐานสำหรับกราฟที่ไม่มีตารางย่อย
         tipEl.innerHTML = `
           <div class="flex items-start justify-between gap-3 mb-1">
             <div class="font-bold text-white leading-snug break-words">${escapeHtml(fullLabel)}</div>
@@ -899,20 +998,15 @@
         `;
       }
 
+      tipEl.classList.toggle('tooltip-wide', isWide);
       tipEl.classList.add('visible');
-      if (hasDetails || isPinned) {
-        tipEl.classList.add('interactive');
-      } else {
-        tipEl.classList.remove('interactive');
-      }
+      tipEl.classList.toggle('interactive', isInteractive);
+      tipEl.classList.toggle('pinned', isPinned);
 
-      if (isPinned) {
-        tipEl.classList.add('pinned');
-      } else {
-        tipEl.classList.remove('pinned');
-      }
+      // รีเซ็ตตำแหน่งก่อนวัดขนาดจริง ป้องกันกล่องถูกบีบตัวเมื่อย้ายจากขอบขวาของหน้าจอ
+      tipEl.style.left = '0px';
+      tipEl.style.top = '0px';
 
-      // คำนวณตำแหน่งกล่องให้อยู่ในกรอบหน้าจอเสมอและใกล้แท่งกราฟ (รองรับการเลื่อนซ้าย-ขวาภายในกราฟ)
       const canvasRect = chart.canvas.getBoundingClientRect();
       const tipWidth = tipEl.offsetWidth;
       const tipHeight = tipEl.offsetHeight;
@@ -933,7 +1027,7 @@
       tipEl.style.top = `${Math.round(top)}px`;
     }
 
-    function createExternalTooltipHandler(chartKey, datasetTotal, groupDetailsMap = null, detailColumnTitle = 'รายละเอียดที่ระบุ') {
+    function createExternalTooltipHandler(chartKey, datasetTotal, groupDetailsMap = null, detailConfig = null) {
       return function(context) {
         const { chart, tooltip } = context;
 
@@ -956,7 +1050,7 @@
           dataIndex: dp.dataIndex,
           datasetTotal,
           groupDetailsMap,
-          detailColumnTitle,
+          detailConfig,
           caretX: tooltip.caretX,
           caretY: tooltip.caretY,
           isPinned: false
@@ -1115,6 +1209,17 @@
         return res;
       }
 
+      function cleanDetailsMap(obj) {
+        const res = {};
+        for (const [k, list] of Object.entries(obj || {})) {
+          const key = k ? k.trim() : '';
+          if (key && Array.isArray(list) && list.length > 0) {
+            res[key] = list;
+          }
+        }
+        return res;
+      }
+
       const actualTotal = validQuotes.length > 0 ? validQuotes.length : (raw.total || 0);
       const processedChannels = processChannels(raw.channels);
       const processedCamps = processCamps(raw.camps);
@@ -1133,8 +1238,11 @@
         campDetails: processedCamps.details,
         schools: cleanCounts(raw.schools),
         affiliations: cleanCounts(raw.affiliations),
+        affiliationDetails: cleanDetailsMap(raw.affiliationDetails),
         grades: cleanCounts(raw.grades),
+        gradeDetails: cleanDetailsMap(raw.gradeDetails),
         subdistricts: cleanCounts(raw.subdistricts),
+        subdistrictDetails: cleanDetailsMap(raw.subdistrictDetails),
         districts: processedDistricts.counts,
         activeNanDistrictCount: processedDistricts.activeNanDistrictCount,
         devices: cleanCounts(raw.devices),
@@ -1159,7 +1267,7 @@
       setBadgeCount('badge-devices-count', Object.keys(DATA.devices || {}).length, 'ประเภท');
     }
 
-    // สร้างกราฟแท่งแบบอัตโนมัติ + รองรับโหมดเรียงแนวนอน (Fit Screen Width & เลื่อนซ้าย-ขวาได้เมื่อแท่งล้น)
+    // สร้างกราฟแท่งแบบอัตโนมัติ + รองรับโหมดแนวนอนและโหมดเลื่อนซ้าย-ขวา
     function buildSmartBarChart({
       key,
       canvasId,
@@ -1169,7 +1277,8 @@
       dataObj,
       color,
       groupDetails = null,
-      detailColumnTitle = 'รายละเอียดที่ระบุ',
+      detailConfig = null,
+      showInfoIcon = true,
       forceHorizontal = false,
       horizontalScrollable = false,
       minSlotWidth = null,
@@ -1194,7 +1303,6 @@
         const scrollWrapper = scrollWrapperId ? document.getElementById(scrollWrapperId) : container.parentElement;
         const scrollHintEl = scrollHintId ? document.getElementById(scrollHintId) : null;
 
-        // รีเซ็ตความกว้างก่อนวัดพื้นที่จริงตาม orientation ปัจจุบัน
         container.style.width = '100%';
         const availableWidth = (scrollWrapper && scrollWrapper.clientWidth)
           ? scrollWrapper.clientWidth
@@ -1208,7 +1316,6 @@
 
         container.style.width = isOverflowing ? `${Math.ceil(requiredWidth)}px` : '100%';
 
-        // ปรับความสูงให้พอดีกับแนวตั้ง/แนวนอนของหน้าจอ
         const chartHeight = isShortLandscape ? 255 : (isMobile ? 320 : (isTablet ? 340 : 360));
         container.style.height = `${chartHeight}px`;
         container.style.minHeight = `${chartHeight}px`;
@@ -1239,7 +1346,6 @@
       const rawStep = Math.ceil(maxVal / 5);
       const stepSize = rawStep <= 1 ? 1 : (rawStep <= 2 ? 2 : (rawStep <= 5 ? 5 : Math.ceil(rawStep / 5) * 5));
 
-      // กำหนดสีแท่ง (รองรับทั้งสีเดียว, array สี, หรือฟังก์ชันกำหนดสีรายแท่ง)
       const bgColors = typeof color === 'function'
         ? labels.map((lbl, idx) => color(lbl, values[idx], idx))
         : color;
@@ -1269,7 +1375,7 @@
           callback: function(val) {
             const rawLabel = this.getLabelForValue(val);
             const shortLabel = shortenAxisLabel(rawLabel, isHorizontal, maxLabelLength);
-            if (groupDetails && groupDetails[rawLabel] && groupDetails[rawLabel].length > 0) {
+            if (showInfoIcon && groupDetails && groupDetails[rawLabel] && groupDetails[rawLabel].length > 0) {
               return `${shortLabel} ⓘ`;
             }
             return shortLabel;
@@ -1345,7 +1451,7 @@
               dataIndex,
               datasetTotal,
               groupDetailsMap: groupDetails,
-              detailColumnTitle,
+              detailConfig,
               caretX: pos.x,
               caretY: pos.y,
               isPinned: true
@@ -1354,7 +1460,7 @@
           layout: {
             padding: {
               top: isHorizontal ? 4 : 40,
-              right: isHorizontal ? (isMobile ? 76 : 86) : 14,
+              right: isHorizontal ? (isMobile ? 88 : 98) : 14,
               left: isHorizontal ? 2 : 8,
               bottom: 2
             }
@@ -1366,7 +1472,7 @@
             legend: { display: false },
             tooltip: {
               enabled: false,
-              external: createExternalTooltipHandler(key, datasetTotal, groupDetails, detailColumnTitle)
+              external: createExternalTooltipHandler(key, datasetTotal, groupDetails, detailConfig)
             },
             datalabels: {
               color: (ctx) => {
@@ -1410,22 +1516,25 @@
         dataObj: DATA.channels,
         color: '#3b82f6',
         groupDetails: DATA.channelDetails,
-        detailColumnTitle: 'รายละเอียดที่ระบุ'
+        detailConfig: {
+          mode: 'table',
+          summaryUnit: 'รายการ',
+          columns: [
+            { key: 'text', label: 'รายละเอียดที่ระบุ', align: 'left' },
+            { key: 'count', label: 'จำนวน', align: 'right', format: v => `${v} คน` }
+          ]
+        }
       });
 
-      // 2. วันที่สมัคร (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
+      // 2. วันที่สมัคร (เปลี่ยนเป็นกราฟแท่งแนวนอน)
       buildSmartBarChart({
         key: 'dates',
         canvasId: 'chart-dates',
         containerId: 'container-dates',
-        scrollWrapperId: 'scroll-dates',
-        scrollHintId: 'scroll-hint-dates',
         dataObj: DATA.applyDates,
+        forceHorizontal: true,
         color: '#8b5cf6',
-        horizontalScrollable: true,
-        minSlotWidth: { mobile: 68, tablet: 74, desktop: 78 },
-        labelRotation: { min: 0, max: 35 },
-        maxLabelLength: 12
+        maxLabelLength: 16
       });
 
       // 3. แคมป์ที่เคยเข้า
@@ -1437,43 +1546,64 @@
         forceHorizontal: true,
         color: '#f97316',
         groupDetails: DATA.campDetails,
-        detailColumnTitle: 'รุ่นปี'
+        detailConfig: {
+          mode: 'table',
+          summaryUnit: 'รุ่นปี',
+          columns: [
+            { key: 'text', label: 'รุ่นปี', align: 'left' },
+            { key: 'count', label: 'จำนวน', align: 'right', format: v => `${v} คน` }
+          ]
+        }
       });
 
-      // 4. โรงเรียน (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
+      // 4. โรงเรียน (เปลี่ยนเป็นกราฟแท่งแนวนอน)
       buildSmartBarChart({
         key: 'schools',
         canvasId: 'chart-schools',
         containerId: 'container-schools',
-        scrollWrapperId: 'scroll-schools',
-        scrollHintId: 'scroll-hint-schools',
         dataObj: DATA.schools,
-        color: '#10b981',
-        horizontalScrollable: true,
-        minSlotWidth: { mobile: 70, tablet: 78, desktop: 84 },
-        labelRotation: { min: 35, max: 45 },
-        maxLabelLength: 20
+        forceHorizontal: true,
+        color: '#10b981'
       });
 
-      // 5. สังกัดของโรงเรียน
+      // 5. สังกัดของโรงเรียน (เพิ่ม Popup ตาราง: ชื่อโรงเรียน + จำนวนนักเรียน)
       buildSmartBarChart({
         key: 'affiliations',
         canvasId: 'chart-affiliations',
         containerId: 'container-affiliations',
         dataObj: DATA.affiliations,
-        color: '#6366f1'
+        color: '#6366f1',
+        groupDetails: DATA.affiliationDetails,
+        detailConfig: {
+          mode: 'table',
+          summaryUnit: 'โรงเรียน',
+          columns: [
+            { key: 'school', label: 'ชื่อโรงเรียน', align: 'left' },
+            { key: 'count', label: 'จำนวนนักเรียน', align: 'right', format: v => `${v} คน` }
+          ]
+        }
       });
 
-      // 6. ระดับชั้น
+      // 6. ระดับชั้น (เพิ่ม Popup ตาราง: ชื่อโรงเรียน + สังกัด + จำนวนนักเรียน)
       buildSmartBarChart({
         key: 'grades',
         canvasId: 'chart-grades',
         containerId: 'container-grades',
         dataObj: DATA.grades,
-        color: '#ec4899'
+        color: '#ec4899',
+        groupDetails: DATA.gradeDetails,
+        detailConfig: {
+          mode: 'table',
+          summaryUnit: 'รายการ',
+          columns: [
+            { key: 'school', label: 'ชื่อโรงเรียน', align: 'left' },
+            { key: 'affiliation', label: 'สังกัด', align: 'left' },
+            { key: 'count', label: 'จำนวนนักเรียน', align: 'right', format: v => `${v} คน` }
+          ]
+        }
       });
 
-      // 7. อำเภอที่อาศัย (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
+      // 7. อำเภอที่อาศัย (เรียงแนวนอนเต็มจอ + เลื่อนซ้าย-ขวาได้)
       buildSmartBarChart({
         key: 'districts',
         canvasId: 'chart-districts',
@@ -1491,7 +1621,7 @@
         }
       });
 
-      // 8. ตำบลที่อาศัย (เรียงแนวนอน Fit Screen Width + เลื่อนซ้าย-ขวาได้)
+      // 8. ตำบลที่อาศัย (เพิ่ม Popup ระบุอำเภอ + เลื่อนซ้าย-ขวาได้)
       buildSmartBarChart({
         key: 'subdistricts',
         canvasId: 'chart-subdistricts',
@@ -1500,6 +1630,9 @@
         scrollHintId: 'scroll-hint-subdistricts',
         dataObj: DATA.subdistricts,
         color: '#06b6d4',
+        groupDetails: DATA.subdistrictDetails,
+        detailConfig: { mode: 'subdistrict' },
+        showInfoIcon: false,
         horizontalScrollable: true,
         minSlotWidth: { mobile: 64, tablet: 72, desktop: 76 },
         labelRotation: { min: 35, max: 45 },
@@ -1603,7 +1736,7 @@
     }
 
     function escapeHtml(str) {
-      if (!str) return '';
+      if (str === null || str === undefined) return '';
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
