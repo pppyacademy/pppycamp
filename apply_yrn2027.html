@@ -4,16 +4,127 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ใบสมัคร Young รักษ์น่าน 2570</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-        iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: none; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Noto Sans Thai', sans-serif;
+            background-color: #f0fdf4;
+        }
+        iframe {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            border: none;
+        }
+        #closedScreen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0fdf4;
+        }
+        .closed-card {
+            background: #ffffff;
+            border: 1px solid #dcfce7;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+            max-width: 420px;
+            width: 100%;
+            padding: 32px 24px;
+            text-align: center;
+        }
+        .closed-icon {
+            font-size: 52px;
+            margin-bottom: 12px;
+        }
+        .closed-badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #dc2626;
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .closed-title {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #14532d;
+            line-height: 1.4;
+        }
+        .closed-desc {
+            margin: 0 0 16px 0;
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+        .closed-note {
+            background: #f0fdf4;
+            border: 1px solid #dcfce7;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #374151;
+            line-height: 1.6;
+        }
     </style>
 </head>
 <body>
     <iframe id="gasFrame" allow="clipboard-write; camera; microphone; forms;"></iframe>
+
+    <div id="closedScreen">
+        <div class="closed-card">
+            <div class="closed-icon">⏳</div>
+            <div class="closed-badge">ปิดรับสมัครแล้ว</div>
+            <h1 class="closed-title">หมดเขตรับสมัคร Young รักษ์น่าน 2570</h1>
+            <p class="closed-desc">
+                ปิดรับสมัครเรียบร้อยแล้วเมื่อ<br>
+                <strong>20 ธันวาคม 2569 เวลา 23:59 น.</strong>
+            </p>
+            <div class="closed-note">
+                ขอบคุณที่ให้ความสนใจ 💚<br>
+            </div>
+        </div>
+    </div>
+
     <script>
         const GAS_URL = "https://script.google.com/macros/s/AKfycbwzQY8eYODXBteqvuvhScPqpLGdUNZo4c817iWVFiS5N3RzVfRkmk-_AgLzTBYIs0zsUw/exec";
-        document.getElementById("gasFrame").src = GAS_URL + "?page=eval";
+
+        // กำหนดวัน-เวลาปิดรับสมัคร (ใช้ปี ค.ศ. และ +07:00 เพื่อยึดเวลาไทย)
+        // ตั้งเป็น 23:59:59 เพื่อให้คนที่เข้าภายในนาที 23:59 ยังเข้าได้จนจบนาที
+        const DEADLINE = new Date("2026-12-20T23:59:59+07:00").getTime();
+
+        const params = new URLSearchParams(window.location.search);
+        const reportToken = params.get("r");
+        const frame = document.getElementById("gasFrame");
+        const closedScreen = document.getElementById("closedScreen");
+
+        if (reportToken) {
+            // เผื่อกรณีเปิดลิงก์รายงานผลย้อนหลัง (?r=TOKEN) ผ่านหน้า GitHub นี้ จะยังเปิดดูได้ปกติ
+            frame.src = GAS_URL + "?r=" + encodeURIComponent(reportToken);
+            frame.style.display = "block";
+        } else if (Date.now() > DEADLINE) {
+            // เลยเวลาที่กำหนด: ไม่สั่งโหลด iframe และโชว์หน้าหมดเขตรับสมัครทันที
+            closedScreen.style.display = "flex";
+            document.title = "หมดเขตรับสมัคร Young รักษ์น่าน 2570 แล้ว";
+        } else {
+            // ยังไม่หมดเขต: โหลดแบบฟอร์มปกติ
+            frame.src = GAS_URL + "?page=eval";
+            frame.style.display = "block";
+        }
     </script>
 </body>
 </html>
